@@ -1,4 +1,4 @@
-import { api, setAccessToken } from "../api";
+import { api, refreshClient, setAccessToken } from "../api";
 
 export interface LoginDto {
     email: string;
@@ -35,4 +35,15 @@ export const register = async (dto: RegisterDto) => {
 export const getCurrentUser = async (): Promise<CurrentUser> => {
     const res = await api.get("/auth/me");
     return res.data;
+};
+
+export const refreshAccessToken = async (): Promise<string | null> => {
+    try {
+        const res = await refreshClient.post("/auth/refresh");
+        setAccessToken(res.data.accessToken);
+        return res.data.accessToken;
+    } catch {
+        setAccessToken(null);
+        return null;
+    }
 };

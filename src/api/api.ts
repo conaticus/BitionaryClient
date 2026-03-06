@@ -1,4 +1,5 @@
 import axios from "axios";
+import { refreshAccessToken } from "./auth/auth.api";
 const API_URL = import.meta.env.VITE_API_URL;
 
 let accessToken: string | null = null;
@@ -20,25 +21,10 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
-const refreshClient = axios.create({
+export const refreshClient = axios.create({
     baseURL: API_URL,
     withCredentials: true,
 });
-
-export const refreshAccessToken = async () => {
-    try {
-        const res = await refreshClient.post(
-            "/auth/refresh",
-            {},
-            { withCredentials: true },
-        );
-        setAccessToken(res.data.accessToken);
-        return res.data.accessToken;
-    } catch {
-        setAccessToken(null);
-        return null;
-    }
-};
 
 api.interceptors.response.use(
     (res) => res,

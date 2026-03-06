@@ -7,6 +7,7 @@ import {
 import {
     getCurrentUser,
     login,
+    refreshAccessToken,
     register,
     type CurrentUser,
     type LoginDto,
@@ -49,5 +50,13 @@ export const useCurrentUser = (
         refetchOnWindowFocus: false,
         staleTime: 5 * 60 * 1000, // Re-fetch the user after 5 minutes
         ...options,
+    });
+};
+
+export const useRefreshAccess = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation<any, AxiosError, string | null>({
+        mutationFn: refreshAccessToken,
     });
 };

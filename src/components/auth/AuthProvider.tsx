@@ -1,5 +1,11 @@
-import { createContext, useContext, type ReactNode } from "react";
-import type { CurrentUser } from "../../api/auth/auth.api";
+import {
+    createContext,
+    useContext,
+    useEffect,
+    useState,
+    type ReactNode,
+} from "react";
+import { refreshAccessToken, type CurrentUser } from "../../api/auth/auth.api";
 import { useCurrentUser } from "../../api/auth/auth.hooks";
 
 interface AuthContext {
@@ -21,14 +27,23 @@ interface Props {
 }
 
 export const AuthProvider = ({ children }: Props) => {
-    const { data: user, isLoading } = useCurrentUser();
+    const [isRefreshing, setIsRefreshing] = useState(true);
+    const { data: user, isLoading } = useCurrentUser({
+        enabled: !isRefreshing,
+    });
+
+    useEffect(() => {
+        refreshAccessToken().then(() => {
+            setIsRefreshing(false);
+        });
+    }, []);
 
     return (
         <AuthContext.Provider
             value={{
                 user: user ?? null,
                 isAuthenticated: !!user,
-                isLoading,
+                isLoading: isLoading || isRefreshing,
             }}
         >
             {children}

@@ -5,6 +5,7 @@ import Footer from "./components/Footer";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
 import OAuthCallback from "./pages/auth/OAuthCallback";
+import Courses from "./pages/Courses";
 
 function App() {
     return (
@@ -16,6 +17,7 @@ function App() {
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
                     <Route path="/oauth-callback" element={<OAuthCallback />} />
+                    <Route path="/courses" element={<Courses />} />
                 </Routes>
             </main>
 

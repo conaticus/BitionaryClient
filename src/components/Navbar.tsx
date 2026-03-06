@@ -7,7 +7,7 @@ import { useAuth } from "./auth/AuthProvider";
 export default function Navbar() {
     const [showLoginModal, setShowLoginModal] = useState(false);
 
-    const { isLoading, user } = useAuth();
+    const { isLoading, isAuthenticated } = useAuth();
 
     const location = useLocation();
     const hideLoginButtonOn = ["/login", "/signup"];
@@ -25,7 +25,7 @@ export default function Navbar() {
                 </div>
 
                 <div>
-                    {!isLoading && !user && showLoginButton && (
+                    {showLoginButton && (isLoading || !isAuthenticated) && (
                         <Button
                             onClick={() => setShowLoginModal(true)}
                             variant="secondary"

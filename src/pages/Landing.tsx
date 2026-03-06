@@ -25,7 +25,7 @@ export default function Landing() {
                 </h5>
 
                 <div className="space-x-4">
-                    <Button variant="primary" size="xl">
+                    <Button to="/courses" variant="primary" size="xl">
                         Free Courses
                     </Button>
                     <Button variant="secondary" size="xl">
