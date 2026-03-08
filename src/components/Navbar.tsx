@@ -1,11 +1,14 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Button from "../ui/Button";
 import { useState } from "react";
 import LoginModal from "./auth/LoginModal";
 import { useAuth } from "./auth/AuthProvider";
+import { useLogout } from "../api/auth/auth.hooks";
 
 export default function Navbar() {
+    const navigate = useNavigate();
     const [showLoginModal, setShowLoginModal] = useState(false);
+    const { mutate: logout, isPending: isLogoutPending } = useLogout();
 
     const { isLoading, isAuthenticated } = useAuth();
 
@@ -25,13 +28,21 @@ export default function Navbar() {
                 </div>
 
                 <div>
-                    {showLoginButton && (isLoading || !isAuthenticated) && (
+                    {showLoginButton && (
                         <Button
-                            onClick={() => setShowLoginModal(true)}
+                            onClick={() => {
+                                if (isAuthenticated) {
+                                    navigate("/");
+                                    logout();
+                                } else {
+                                    setShowLoginModal(true);
+                                }
+                            }}
                             variant="secondary"
                             size="xl"
+                            isLoading={isLoading || isLogoutPending}
                         >
-                            Login
+                            {isAuthenticated ? "Logout" : "Login"}
                         </Button>
                     )}
                 </div>

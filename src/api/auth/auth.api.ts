@@ -26,6 +26,12 @@ export const login = async (dto: LoginDto) => {
     return res.data;
 };
 
+export const logout = async () => {
+    const res = await api.delete("/auth/logout");
+    setAccessToken(null);
+    return res;
+};
+
 export const register = async (dto: RegisterDto) => {
     const res = await api.post("/auth/register", dto);
     setAccessToken(res.data.accessToken);
@@ -38,12 +44,7 @@ export const getCurrentUser = async (): Promise<CurrentUser> => {
 };
 
 export const refreshAccessToken = async (): Promise<string | null> => {
-    try {
-        const res = await refreshClient.post("/auth/refresh");
-        setAccessToken(res.data.accessToken);
-        return res.data.accessToken;
-    } catch {
-        setAccessToken(null);
-        return null;
-    }
+    const res = await refreshClient.post("/auth/refresh");
+    setAccessToken(res.data.accessToken);
+    return res.data.accessToken;
 };

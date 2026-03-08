@@ -1,8 +1,7 @@
 import axios from "axios";
-import { refreshAccessToken } from "./auth/auth.api";
 const API_URL = import.meta.env.VITE_API_URL;
 
-let accessToken: string | null = null;
+export let accessToken: string | null = null;
 
 export const setAccessToken = (token: string | null) => {
     accessToken = token;
@@ -26,6 +25,17 @@ export const refreshClient = axios.create({
     withCredentials: true,
 });
 
+const refreshAccessTokenSafe = async (): Promise<string | null> => {
+    try {
+        const res = await refreshClient.post("/auth/refresh");
+        setAccessToken(res.data.accessToken);
+        return res.data.accessToken;
+    } catch {
+        setAccessToken(null);
+        return null;
+    }
+};
+
 api.interceptors.response.use(
     (res) => res,
     async (error) => {
@@ -34,7 +44,7 @@ api.interceptors.response.use(
         if (error.response?.status === 401 && !originalRequest._retry) {
             originalRequest._retry = true;
 
-            const newToken = await refreshAccessToken();
+            const newToken = await refreshAccessTokenSafe();
 
             if (newToken) {
                 originalRequest.headers.Authorization = `Bearer ${newToken}`;

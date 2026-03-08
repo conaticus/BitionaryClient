@@ -7,21 +7,37 @@ import {
 import {
     getCurrentUser,
     login,
+    logout,
     refreshAccessToken,
     register,
     type CurrentUser,
     type LoginDto,
     type RegisterDto,
 } from "./auth.api";
-import { AxiosError } from "axios";
+import { AxiosError, type AxiosResponse } from "axios";
 
 export const useLogin = () => {
     const queryClient = useQueryClient();
 
     return useMutation<LoginDto, AxiosError, any>({
         mutationFn: login,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["me"] });
+        onSuccess: async () => {
+            // Required because the existing current user query is not always initialised
+            await queryClient.fetchQuery({
+                queryKey: ["me"],
+                queryFn: getCurrentUser,
+            });
+        },
+    });
+};
+
+export const useLogout = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation<AxiosResponse, AxiosError, void>({
+        mutationFn: logout,
+        onSuccess: async () => {
+            queryClient.setQueryData(["me"], null);
         },
     });
 };
@@ -31,8 +47,11 @@ export const useRegister = () => {
 
     return useMutation<RegisterDto, AxiosError<{ message: string }>, any>({
         mutationFn: register,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["me"] });
+        onSuccess: async () => {
+            await queryClient.fetchQuery({
+                queryKey: ["me"],
+                queryFn: getCurrentUser,
+            });
         },
     });
 };
@@ -53,10 +72,11 @@ export const useCurrentUser = (
     });
 };
 
-export const useRefreshAccess = () => {
-    const queryClient = useQueryClient();
-
-    return useMutation<any, AxiosError, string | null>({
-        mutationFn: refreshAccessToken,
+export const useRefresh = () => {
+    return useQuery<any, AxiosError>({
+        queryKey: ["refresh"],
+        queryFn: refreshAccessToken,
+        refetchOnWindowFocus: false,
+        retry: false,
     });
 };
