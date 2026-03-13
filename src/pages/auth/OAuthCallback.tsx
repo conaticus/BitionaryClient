@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { setAccessToken } from "../../api/api";
 import { useEffect } from "react";
-import Spinner from "../../ui/Spinner";
+import Loading from "../Loading";
 
 export default function OAuthCallback() {
     const location = useLocation();
@@ -17,11 +17,7 @@ export default function OAuthCallback() {
 
         setAccessToken(accessToken);
         navigate("/courses");
-    }, [location]);
+    }, [location, navigate]);
 
-    return (
-        <div className="flex justify-center mt-12">
-            <Spinner size="xl" />
-        </div>
-    );
+    return <Loading />;
 }
